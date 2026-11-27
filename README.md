@@ -68,6 +68,18 @@ See `.env.example` (placeholders only).
 
 In both, the partial unique constraints are the final guarantee against two pallets in one location.
 
+## Hosting (free tier)
+
+- **Database:** Neon Postgres (free). `DATABASE_URL` with `sslmode=require`.
+- **API:** Render free web service.
+  - Build: `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput && python manage.py seed_demo`
+  - Start: `gunicorn config.wsgi`
+  - Env: `DATABASE_URL`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS=<service>.onrender.com`,
+    `CORS_ALLOWED_ORIGINS=https://<ui-host>`, `PYTHON_VERSION=3.12.8`, and the six `EVAL_*` values
+    (hosted demo passwords are entered in the Render dashboard only).
+- The free service sleeps after ~15 minutes idle; the first request then takes ~50 s.
+  Data lives in Neon, not on Render's ephemeral disk.
+
 ## Endpoints
 
 ```
