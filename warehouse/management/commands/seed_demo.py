@@ -148,8 +148,14 @@ class Command(BaseCommand):
 
     @staticmethod
     def _timestamps(day, count: int, now, rng) -> list:
-        """Working-hours times for past days; for today, times before `now`."""
+        """Working-hours times for past days; for today, times between midnight and `now`.
+
+        Today's events must stay inside today even when seeding just after midnight,
+        otherwise they would change yesterday's end-of-day value.
+        """
         if day == timezone.localdate():
-            return sorted(now - timedelta(minutes=5 + 9 * i + rng.randint(0, 4)) for i in range(count))
+            midnight = timezone.make_aware(datetime.combine(day, time.min))
+            gap = min(timedelta(minutes=9), (now - midnight) / (count + 1))
+            return [now - gap * (count - i) for i in range(count)]
         start = timezone.make_aware(datetime.combine(day, time(9, 0)))
         return [start + timedelta(minutes=35 * i + rng.randint(0, 20)) for i in range(count)]

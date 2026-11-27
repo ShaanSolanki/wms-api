@@ -40,3 +40,10 @@ def test_health_needs_no_auth(client_for):
     response = client_for(None).get("/health/")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+def test_origin_env_tolerates_trailing_slash(monkeypatch):
+    from config.settings import env_origins
+
+    monkeypatch.setenv("CORS_ALLOWED_ORIGINS", "http://127.0.0.1:5173/, https://ui.example.com")
+    assert env_origins("CORS_ALLOWED_ORIGINS") == ["http://127.0.0.1:5173", "https://ui.example.com"]

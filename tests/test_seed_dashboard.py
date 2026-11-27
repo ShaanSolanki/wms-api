@@ -104,3 +104,19 @@ def test_reset_demo_refuses_without_explicit_sqlite_path(monkeypatch):
     monkeypatch.delenv("SQLITE_PATH", raising=False)
     with pytest.raises(CommandError):
         call_command("reset_demo", "--yes")
+
+
+def test_seed_just_after_midnight_keeps_today_inside_today(eval_env, client_for, auditor, monkeypatch):
+    """Seeding at 00:03 IST must not push today's sample events into yesterday."""
+    from datetime import datetime, timedelta
+
+    from django.utils import timezone
+
+    fake_now = timezone.make_aware(datetime.combine(timezone.localdate(), datetime.min.time())) + timedelta(minutes=3)
+    monkeypatch.setattr(timezone, "now", lambda: fake_now)
+    call_command("seed_demo")
+    today = timezone.localdate(fake_now)
+    assert all(timezone.localdate(m.created_at) <= today for m in Movement.objects.all())
+    assert Movement.objects.filter(created_at__date=today).exists()
+    points = client_for(auditor).get("/api/dashboard/history/").json()["points"]
+    assert [p["occupied"] for p in points] == [8, 11, 14, 10, 13, 15, 12]

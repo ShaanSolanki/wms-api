@@ -22,6 +22,11 @@ def env_list(name: str, default: str = "") -> list[str]:
     return [item.strip() for item in os.environ.get(name, default).split(",") if item.strip()]
 
 
+def env_origins(name: str, default: str = "") -> list[str]:
+    """Origins must be scheme://host[:port] with no path; tolerate a trailing slash (e.g. "{ui_url}/")."""
+    return [origin.rstrip("/") for origin in env_list(name, default)]
+
+
 # --- Security -----------------------------------------------------------------
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
@@ -33,8 +38,8 @@ if not SECRET_KEY:
 
 DEBUG = os.environ.get("DJANGO_DEBUG", "0") == "1"
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost")
-CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://127.0.0.1:5173,http://localhost:5173")
-CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
+CORS_ALLOWED_ORIGINS = env_origins("CORS_ALLOWED_ORIGINS", "http://127.0.0.1:5173,http://localhost:5173")
+CSRF_TRUSTED_ORIGINS = env_origins("CSRF_TRUSTED_ORIGINS")
 # Let the SPA read the ETag header used for cheap map polling.
 CORS_EXPOSE_HEADERS = ["ETag"]
 CORS_ALLOW_HEADERS = [
