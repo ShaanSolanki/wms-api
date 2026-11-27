@@ -20,6 +20,8 @@ def test_login_returns_tokens_and_role(client_for, auditor):
     body = response.json()
     assert {"access", "refresh"} <= body.keys()
     assert body["user"]["role"] == "auditor"
+    auditor.refresh_from_db()
+    assert auditor.last_login is not None  # shown on the Users page
 
 
 def test_wrong_password_is_401(client_for, auditor):

@@ -144,8 +144,11 @@ REST_FRAMEWORK = {
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
-    "ROTATE_REFRESH_TOKENS": True,
-    "BLACKLIST_AFTER_ROTATION": True,
+    # No rotation: several tabs (and saved test sessions) can share one refresh token.
+    # Logout, deactivation and password reset still blacklist tokens explicitly.
+    "ROTATE_REFRESH_TOKENS": False,
+    "BLACKLIST_AFTER_ROTATION": False,
+    "UPDATE_LAST_LOGIN": True,  # shown on the Users page
 }
 
 SPECTACULAR_SETTINGS = {
